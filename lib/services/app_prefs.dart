@@ -13,6 +13,20 @@ class AppPrefs {
   static const _kRouterUser = 'router_user';
   static const _kRouterPass = 'router_pass';
 
+  /// Pre-configured device owner names (by normalized MAC without colons).
+  /// Users can still rename any device inside the app; saved edits override these.
+  static const Map<String, String> defaultDeviceNames = {
+    'f48c508a4e6d': 'كمبيوتر محمد القديم',
+    'c22c384fd10f': 'الزوفي',
+    '0c704a544e69': 'جوال أميرة',
+    'ee9ba51ab162': 'جوال رغد',
+    '2afb931eb73b': 'جوال ألاء',
+    'e8f7918c563a': 'جوال أمي الازرق',
+    '166995c2eaad': 'جوال أبي القديم',
+    '00fa21154ba6': 'جوال عبودي',
+    '760ffcf9d1ae': 'جوال أبي الجديد',
+  };
+
   /// Default app lock password when first installed: "1234"
   static const defaultAppPassword = '1234';
 
@@ -43,14 +57,16 @@ class AppPrefs {
   String _normMac(String mac) => mac.replaceAll(RegExp(r'[^0-9a-fA-F]'), '').toLowerCase();
 
   Map<String, String> getDeviceNames() {
+    final result = Map<String, String>.from(defaultDeviceNames);
     final raw = _prefs.getString(_kDeviceNames);
-    if (raw == null || raw.isEmpty) return {};
+    if (raw == null || raw.isEmpty) return result;
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map((k, v) => MapEntry(k, v.toString()));
-    } catch (_) {
-      return {};
-    }
+      for (final entry in decoded.entries) {
+        result[entry.key] = entry.value.toString();
+      }
+    } catch (_) {}
+    return result;
   }
 
   String? getDeviceName(String mac) {
